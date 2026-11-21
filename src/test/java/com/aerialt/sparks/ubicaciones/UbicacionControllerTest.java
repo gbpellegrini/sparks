@@ -17,6 +17,7 @@ import com.aerialt.sparks.common.error.RecursoNoEncontradoException;
 import com.aerialt.sparks.ubicaciones.dto.UbicacionResponse;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -26,6 +27,7 @@ import org.springframework.test.web.servlet.MockMvc;
  * Capa HTTP de ubicaciones: códigos de estado, validación y forma de las respuestas.
  */
 @WebMvcTest(UbicacionController.class)
+@AutoConfigureMockMvc(addFilters = false) // seguridad fuera: acá se prueba solo la capa HTTP
 class UbicacionControllerTest {
 
     @Autowired

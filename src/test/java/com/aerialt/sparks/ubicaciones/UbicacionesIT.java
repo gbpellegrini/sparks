@@ -7,6 +7,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import static com.aerialt.sparks.Autenticacion.supervisor;
+
 import com.aerialt.sparks.IntegracionTest;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
@@ -43,7 +45,7 @@ class UbicacionesIT {
         crear("PIW-U100", "U-100 Etileno", "UNIDAD", produccion);
         crear("PIW-U200", "U-200 Polietileno", "UNIDAD", produccion);
 
-        mvc.perform(get("/api/ubicaciones"))
+        mvc.perform(get("/api/ubicaciones").with(supervisor()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].codigo").value("PIW"))
@@ -56,7 +58,7 @@ class UbicacionesIT {
     void crear_codigoDuplicado_devuelve409() throws Exception {
         crear("PIW", "Planta", "PLANTA", null);
 
-        mvc.perform(post("/api/ubicaciones").contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(post("/api/ubicaciones").with(supervisor()).contentType(MediaType.APPLICATION_JSON)
                         .content(json("PIW", "Otra", "PLANTA", null)))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.codigo").value("CODIGO_DUPLICADO"));
@@ -66,7 +68,7 @@ class UbicacionesIT {
     void crear_unidadBajoPlanta_devuelve409JerarquiaInvalida() throws Exception {
         long planta = crear("PIW", "Planta", "PLANTA", null);
 
-        mvc.perform(post("/api/ubicaciones").contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(post("/api/ubicaciones").with(supervisor()).contentType(MediaType.APPLICATION_JSON)
                         .content(json("PIW-U100", "U-100", "UNIDAD", planta)))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.codigo").value("JERARQUIA_INVALIDA"));
@@ -79,12 +81,12 @@ class UbicacionesIT {
         long servicios = crear("PIW-SERV", "Servicios Auxiliares", "AREA", planta);
         long unidad = crear("PIW-U300", "U-300 Agua de enfriamiento", "UNIDAD", produccion);
 
-        mvc.perform(put("/api/ubicaciones/{id}", unidad).contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(put("/api/ubicaciones/{id}", unidad).with(supervisor()).contentType(MediaType.APPLICATION_JSON)
                         .content(json("PIW-U300", "U-300 Agua de enfriamiento", "UNIDAD", servicios)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.padreId").value(servicios));
 
-        mvc.perform(get("/api/ubicaciones/{id}", unidad))
+        mvc.perform(get("/api/ubicaciones/{id}", unidad).with(supervisor()))
                 .andExpect(jsonPath("$.padreId").value(servicios));
     }
 
@@ -92,8 +94,8 @@ class UbicacionesIT {
     void eliminar_hoja_devuelve204YDesaparece() throws Exception {
         long planta = crear("PIW", "Planta", "PLANTA", null);
 
-        mvc.perform(delete("/api/ubicaciones/{id}", planta)).andExpect(status().isNoContent());
-        mvc.perform(get("/api/ubicaciones/{id}", planta)).andExpect(status().isNotFound());
+        mvc.perform(delete("/api/ubicaciones/{id}", planta).with(supervisor())).andExpect(status().isNoContent());
+        mvc.perform(get("/api/ubicaciones/{id}", planta).with(supervisor())).andExpect(status().isNotFound());
     }
 
     @Test
@@ -101,7 +103,7 @@ class UbicacionesIT {
         long planta = crear("PIW", "Planta", "PLANTA", null);
         crear("PIW-PROD", "Producción", "AREA", planta);
 
-        mvc.perform(delete("/api/ubicaciones/{id}", planta))
+        mvc.perform(delete("/api/ubicaciones/{id}", planta).with(supervisor()))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.codigo").value("UBICACION_CON_HIJOS"));
     }
@@ -115,13 +117,13 @@ class UbicacionesIT {
                 VALUES ('P-101A', 'Bomba de carga', 'BOMBA', 'A', 'OPERATIVO', ?)
                 """, planta);
 
-        mvc.perform(delete("/api/ubicaciones/{id}", planta))
+        mvc.perform(delete("/api/ubicaciones/{id}", planta).with(supervisor()))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.codigo").value("UBICACION_CON_EQUIPOS"));
     }
 
     private long crear(String codigo, String nombre, String tipo, Long padreId) throws Exception {
-        String respuesta = mvc.perform(post("/api/ubicaciones").contentType(MediaType.APPLICATION_JSON)
+        String respuesta = mvc.perform(post("/api/ubicaciones").with(supervisor()).contentType(MediaType.APPLICATION_JSON)
                         .content(json(codigo, nombre, tipo, padreId)))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();

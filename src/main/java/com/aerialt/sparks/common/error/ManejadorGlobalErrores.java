@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -38,6 +39,22 @@ public class ManejadorGlobalErrores extends ResponseEntityExceptionHandler {
     @ExceptionHandler(ReglaNegocioException.class)
     public ProblemDetail reglaNegocio(ReglaNegocioException ex) {
         return problema(HttpStatus.CONFLICT, "regla-negocio", "Regla de negocio violada", ex);
+    }
+
+    @ExceptionHandler(CredencialesInvalidasException.class)
+    public ProblemDetail credencialesInvalidas(CredencialesInvalidasException ex) {
+        return problema(HttpStatus.UNAUTHORIZED, "credenciales-invalidas", "Credenciales inválidas", ex);
+    }
+
+    /** 403: el usuario está autenticado pero su rol no puede hacer esta acción (@PreAuthorize). */
+    @ExceptionHandler(AccessDeniedException.class)
+    public ProblemDetail accesoDenegado(AccessDeniedException ex) {
+        ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN,
+                "Tu rol no tiene permiso para esta acción");
+        pd.setType(URI.create(BASE_TIPO + "acceso-denegado"));
+        pd.setTitle("Acceso denegado");
+        pd.setProperty("codigo", "ACCESO_DENEGADO");
+        return pd;
     }
 
     /** R7: dos modificaciones concurrentes sobre la misma versión de una entidad. */

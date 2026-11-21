@@ -9,6 +9,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import static com.aerialt.sparks.Autenticacion.supervisor;
+
 import com.aerialt.sparks.IntegracionTest;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
@@ -49,7 +51,7 @@ class EquiposIT {
     @Test
     void cicloDeVida_completo_quedaRegistradoEnElHistorial() throws Exception {
         // Alta: 201 con Location y estado OPERATIVO
-        String respuesta = mvc.perform(post("/api/equipos").contentType(MediaType.APPLICATION_JSON)
+        String respuesta = mvc.perform(post("/api/equipos").with(supervisor()).contentType(MediaType.APPLICATION_JSON)
                         .content(alta("P-101A", "BOMBA", u100)))
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Location", endsWith("/api/equipos/1")))
@@ -59,30 +61,30 @@ class EquiposIT {
         long id = ((Number) JsonPath.read(respuesta, "$.id")).longValue();
 
         // Cambio de estado
-        mvc.perform(post("/api/equipos/{id}/estado", id).contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(post("/api/equipos/{id}/estado", id).with(supervisor()).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"estado\": \"FUERA_DE_SERVICIO\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.estado").value("FUERA_DE_SERVICIO"));
 
         // Traslado vía PUT con otra ubicación
-        mvc.perform(put("/api/equipos/{id}", id).contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(put("/api/equipos/{id}", id).with(supervisor()).contentType(MediaType.APPLICATION_JSON)
                         .content(modificacion("Bomba de alimentación", u200)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.ubicacionCodigo").value("PIW-U200"));
 
         // Baja
-        mvc.perform(post("/api/equipos/{id}/baja", id))
+        mvc.perform(post("/api/equipos/{id}/baja", id).with(supervisor()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.estado").value("BAJA"));
 
         // R6: un equipo dado de baja no admite cambios
-        mvc.perform(post("/api/equipos/{id}/estado", id).contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(post("/api/equipos/{id}/estado", id).with(supervisor()).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"estado\": \"OPERATIVO\"}"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.codigo").value("EQUIPO_DADO_DE_BAJA"));
 
         // R8: el historial tiene todos los eventos, del más reciente al más viejo
-        mvc.perform(get("/api/equipos/{id}/historial", id))
+        mvc.perform(get("/api/equipos/{id}/historial", id).with(supervisor()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[*].tipo").value(contains("BAJA", "TRASLADO", "CAMBIO_ESTADO", "ALTA")))
                 .andExpect(jsonPath("$.page.totalElements").value(4));
@@ -92,11 +94,11 @@ class EquiposIT {
     void crear_tagDuplicado_devuelve409() throws Exception {
         crearEquipo("P-101A", "BOMBA", u100);
 
-        mvc.perform(post("/api/equipos").contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(post("/api/equipos").with(supervisor()).contentType(MediaType.APPLICATION_JSON)
                         .content(alta("p-101a", "BOMBA", u100)))
                 .andExpect(status().isBadRequest()); // minúsculas: no pasa la validación de formato
 
-        mvc.perform(post("/api/equipos").contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(post("/api/equipos").with(supervisor()).contentType(MediaType.APPLICATION_JSON)
                         .content(alta("P-101A", "BOMBA", u200)))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.codigo").value("TAG_DUPLICADO"));
@@ -104,7 +106,7 @@ class EquiposIT {
 
     @Test
     void crear_conDatosInvalidos_devuelve400ConLosCampos() throws Exception {
-        mvc.perform(post("/api/equipos").contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(post("/api/equipos").with(supervisor()).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"tag\": \"bomba1\", \"nombre\": \"\", \"tipo\": \"BOMBA\", \"ubicacionId\": " + u100 + "}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.codigo").value("VALIDACION"))
@@ -114,7 +116,7 @@ class EquiposIT {
 
     @Test
     void crear_enUnArea_devuelve409UbicacionInvalida() throws Exception {
-        mvc.perform(post("/api/equipos").contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(post("/api/equipos").with(supervisor()).contentType(MediaType.APPLICATION_JSON)
                         .content(alta("P-101A", "BOMBA", area)))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.codigo").value("UBICACION_INVALIDA"));
@@ -126,21 +128,21 @@ class EquiposIT {
         crearEquipo("P-102", "BOMBA", u200);
         crearEquipo("K-201", "COMPRESOR", u100);
 
-        mvc.perform(get("/api/equipos").param("tipo", "BOMBA"))
+        mvc.perform(get("/api/equipos").with(supervisor()).param("tipo", "BOMBA"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[*].tag").value(contains("P-101A", "P-102")))
                 .andExpect(jsonPath("$.page.totalElements").value(2));
 
-        mvc.perform(get("/api/equipos").param("ubicacionId", String.valueOf(u100)))
+        mvc.perform(get("/api/equipos").with(supervisor()).param("ubicacionId", String.valueOf(u100)))
                 .andExpect(jsonPath("$.content[*].tag").value(contains("K-201", "P-101A")));
 
-        mvc.perform(get("/api/equipos").param("q", "k-2"))
+        mvc.perform(get("/api/equipos").with(supervisor()).param("q", "k-2"))
                 .andExpect(jsonPath("$.content[*].tag").value(contains("K-201")));
     }
 
     @Test
     void historial_deEquipoInexistente_devuelve404() throws Exception {
-        mvc.perform(get("/api/equipos/{id}/historial", 999))
+        mvc.perform(get("/api/equipos/{id}/historial", 999).with(supervisor()))
                 .andExpect(status().isNotFound());
     }
 
@@ -150,14 +152,14 @@ class EquiposIT {
         String json = """
                 {"codigo": "%s", "nombre": "%s", "tipo": "%s", "padreId": %s}
                 """.formatted(codigo, codigo, tipo, padreId);
-        String respuesta = mvc.perform(post("/api/ubicaciones").contentType(MediaType.APPLICATION_JSON).content(json))
+        String respuesta = mvc.perform(post("/api/ubicaciones").with(supervisor()).contentType(MediaType.APPLICATION_JSON).content(json))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
         return ((Number) JsonPath.read(respuesta, "$.id")).longValue();
     }
 
     private long crearEquipo(String tag, String tipo, long ubicacionId) throws Exception {
-        String respuesta = mvc.perform(post("/api/equipos").contentType(MediaType.APPLICATION_JSON)
+        String respuesta = mvc.perform(post("/api/equipos").with(supervisor()).contentType(MediaType.APPLICATION_JSON)
                         .content(alta(tag, tipo, ubicacionId)))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();

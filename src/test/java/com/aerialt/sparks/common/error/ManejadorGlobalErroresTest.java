@@ -12,6 +12,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Positive;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -27,6 +28,7 @@ import org.springframework.web.bind.annotation.RestController;
  * Fija el formato de error (ProblemDetail) usando un controller que existe solo en este test.
  */
 @WebMvcTest(controllers = ManejadorGlobalErroresTest.ControllerDePrueba.class)
+@AutoConfigureMockMvc(addFilters = false) // seguridad fuera: acá se prueba solo la capa HTTP
 @Import(ManejadorGlobalErroresTest.ControllerDePrueba.class)
 class ManejadorGlobalErroresTest {
 
