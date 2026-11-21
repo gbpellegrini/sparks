@@ -3,3 +3,7 @@ logging:
   level:
     root: WARN
     com.aerialt.sparks: INFO
+
+sparks:
+  jwt:
+    secret: test-secret-para-firmar-tokens-hs256-0123456789

@@ -26,6 +26,10 @@ spring:
 
 sparks:
   zona-horaria: America/Argentina/Buenos_Aires
+  jwt:
+    # Sin valor por defecto: en producción tiene que venir de la variable de entorno
+    secret: ${JWT_SECRET}
+    expiracion: 60m
 
 springdoc:
   swagger-ui:

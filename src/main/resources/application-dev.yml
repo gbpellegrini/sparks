@@ -10,3 +10,8 @@ logging:
   level:
     com.aerialt.sparks: DEBUG
     org.flywaydb: INFO
+
+# Solo para desarrollo local: en producción se usa JWT_SECRET
+sparks:
+  jwt:
+    secret: ${JWT_SECRET:dev-secret-solo-local-no-usar-en-produccion-0123456789}
