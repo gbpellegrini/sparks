@@ -10,6 +10,8 @@ import com.aerialt.sparks.common.error.ReglaNegocioException;
 import com.aerialt.sparks.ubicaciones.dto.UbicacionArbolResponse;
 import com.aerialt.sparks.ubicaciones.dto.UbicacionRequest;
 import com.aerialt.sparks.ubicaciones.dto.UbicacionResponse;
+
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -48,6 +50,7 @@ public class UbicacionService {
         return mapper.aResponse(buscar(id));
     }
 
+    @PreAuthorize("hasAnyRole('SUPERVISOR', 'ADMIN')")
     @Transactional
     public UbicacionResponse crear(UbicacionRequest request) {
         if (repository.existsByCodigo(request.codigo())) {
@@ -58,6 +61,7 @@ public class UbicacionService {
         return mapper.aResponse(repository.save(ubicacion));
     }
 
+    @PreAuthorize("hasAnyRole('SUPERVISOR', 'ADMIN')")
     @Transactional
     public UbicacionResponse modificar(Long id, UbicacionRequest request) {
         Ubicacion ubicacion = buscar(id);
@@ -70,6 +74,7 @@ public class UbicacionService {
     }
 
     /** Solo se elimina una ubicación vacía: sin ubicaciones hijas ni equipos. */
+    @PreAuthorize("hasAnyRole('SUPERVISOR', 'ADMIN')")
     @Transactional
     public void eliminar(Long id) {
         Ubicacion ubicacion = buscar(id);

@@ -16,6 +16,7 @@ import com.aerialt.sparks.ubicaciones.UbicacionRepository;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -59,6 +60,7 @@ public class EquipoService {
 
     // ---------- Comandos ----------
 
+    @PreAuthorize("hasAnyRole('SUPERVISOR', 'ADMIN')")
     @Transactional
     public EquipoResponse crear(CrearEquipoRequest request) {
         String tag = request.tag().trim().toUpperCase();
@@ -73,6 +75,7 @@ public class EquipoService {
         return mapper.aResponse(equipo);
     }
 
+    @PreAuthorize("hasAnyRole('SUPERVISOR', 'ADMIN')")
     @Transactional
     public EquipoResponse modificar(Long id, ModificarEquipoRequest request) {
         Equipo equipo = buscar(id);
@@ -89,6 +92,7 @@ public class EquipoService {
         return mapper.aResponse(equipos.saveAndFlush(equipo));
     }
 
+    @PreAuthorize("hasAnyRole('SUPERVISOR', 'ADMIN')")
     @Transactional
     public EquipoResponse cambiarEstado(Long id, CambioEstadoRequest request) {
         Equipo equipo = buscar(id);
@@ -100,6 +104,7 @@ public class EquipoService {
         return mapper.aResponse(equipos.saveAndFlush(equipo));
     }
 
+    @PreAuthorize("hasAnyRole('SUPERVISOR', 'ADMIN')")
     @Transactional
     public EquipoResponse darDeBaja(Long id) {
         Equipo equipo = buscar(id);
