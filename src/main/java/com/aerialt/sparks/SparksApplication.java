@@ -1,0 +1,18 @@
+package com.aerialt.sparks;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.scheduling.annotation.EnableScheduling;
+
+/**
+ * Punto de entrada de Sparks, la API de mantenimiento y seguridad de planta.
+ * El scheduling queda habilitado para los jobs de preventivos y vencimientos (etapas 4 a 6).
+ */
+@SpringBootApplication
+@EnableScheduling
+public class SparksApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(SparksApplication.class, args);
+    }
+}

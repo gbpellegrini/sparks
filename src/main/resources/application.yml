@@ -1,0 +1,38 @@
+spring:
+  application:
+    name: sparks
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/sparks}
+    username: ${DB_USER:sparks}
+    password: ${DB_PASSWORD:sparks}
+  jpa:
+    # El esquema lo crean solo las migraciones Flyway; Hibernate solo valida
+    hibernate:
+      ddl-auto: validate
+    # Evita consultas lazy desde los controllers
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    locations: classpath:db/migration
+  mvc:
+    problemdetails:
+      enabled: true
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+sparks:
+  zona-horaria: America/Argentina/Buenos_Aires
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

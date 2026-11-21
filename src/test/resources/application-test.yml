@@ -1,0 +1,5 @@
+# Perfil test: la URL de la base la inyecta Testcontainers (@ServiceConnection)
+logging:
+  level:
+    root: WARN
+    com.aerialt.sparks: INFO
