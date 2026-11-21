@@ -11,6 +11,7 @@ import com.aerialt.sparks.equipos.dto.EquipoEventoResponse;
 import com.aerialt.sparks.equipos.dto.EquipoFiltro;
 import com.aerialt.sparks.equipos.dto.EquipoResponse;
 import com.aerialt.sparks.equipos.dto.ModificarEquipoRequest;
+import com.aerialt.sparks.security.UsuarioActual;
 import com.aerialt.sparks.ubicaciones.Ubicacion;
 import com.aerialt.sparks.ubicaciones.UbicacionRepository;
 
@@ -33,14 +34,17 @@ public class EquipoService {
     private final UbicacionRepository ubicaciones;
     private final EquipoMapper mapper;
     private final Clock clock;
+    private final UsuarioActual usuarioActual;
 
     public EquipoService(EquipoRepository equipos, EquipoEventoRepository eventos,
-                         UbicacionRepository ubicaciones, EquipoMapper mapper, Clock clock) {
+                         UbicacionRepository ubicaciones, EquipoMapper mapper, Clock clock,
+                         UsuarioActual usuarioActual) {
         this.equipos = equipos;
         this.eventos = eventos;
         this.ubicaciones = ubicaciones;
         this.mapper = mapper;
         this.clock = clock;
+        this.usuarioActual = usuarioActual;
     }
 
     // ---------- Consultas ----------
@@ -126,7 +130,6 @@ public class EquipoService {
 
     /** R8: cada cambio del equipo queda en el historial, en la misma transacción. */
     private void registrar(Equipo equipo, TipoEvento tipo, String descripcion, Instant fecha) {
-        // TODO etapa 2: pasar el id del usuario autenticado en vez de null
-        eventos.save(EquipoEvento.registrar(equipo, tipo, descripcion, null, fecha));
+        eventos.save(EquipoEvento.registrar(equipo, tipo, descripcion, usuarioActual.id(), fecha));
     }
 }

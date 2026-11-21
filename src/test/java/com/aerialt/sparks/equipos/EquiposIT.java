@@ -45,7 +45,12 @@ class EquiposIT {
 
     @BeforeEach
     void prepararUbicaciones() throws Exception {
-        jdbc.execute("TRUNCATE equipo_evento, equipo, ubicacion RESTART IDENTITY CASCADE");
+        jdbc.execute("TRUNCATE equipo_evento, equipo, ubicacion, usuario RESTART IDENTITY CASCADE");
+        // Usuario 1: el "sub" de los tokens de prueba (Autenticacion). El historial lo referencia.
+        jdbc.update("""
+                INSERT INTO usuario (email, password_hash, nombre, rol)
+                VALUES ('supervisor@planta.test', 'no-se-usa', 'Sofía Supervisora', 'SUPERVISOR')
+                """);
         long planta = crearUbicacion("PIW", "PLANTA", null);
         area = crearUbicacion("PIW-PROD", "AREA", planta);
         u100 = crearUbicacion("PIW-U100", "UNIDAD", area);
@@ -91,7 +96,8 @@ class EquiposIT {
         mvc.perform(get("/api/equipos/{id}/historial", id).with(supervisor()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[*].tipo").value(contains("BAJA", "TRASLADO", "CAMBIO_ESTADO", "ALTA")))
-                .andExpect(jsonPath("$.page.totalElements").value(4));
+                .andExpect(jsonPath("$.page.totalElements").value(4))
+                .andExpect(jsonPath("$.content[0].usuarioId").value(1));
     }
 
     @Test
