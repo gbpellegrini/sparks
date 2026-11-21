@@ -1,5 +1,8 @@
 package com.aerialt.sparks.equipos;
 
+import static com.aerialt.sparks.Autenticacion.comoRol;
+import static com.aerialt.sparks.Autenticacion.supervisor;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.endsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -9,12 +12,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import static com.aerialt.sparks.Autenticacion.supervisor;
-
 import com.aerialt.sparks.IntegracionTest;
+import com.aerialt.sparks.security.Rol;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
@@ -144,6 +148,37 @@ class EquiposIT {
     void historial_deEquipoInexistente_devuelve404() throws Exception {
         mvc.perform(get("/api/equipos/{id}/historial", 999).with(supervisor()))
                 .andExpect(status().isNotFound());
+    }
+
+    // ---------- Permisos por rol ----------
+
+    @ParameterizedTest
+    @EnumSource(value = Rol.class, names = {"OPERADOR", "MANTENIMIENTO", "HSE"})
+    void crear_conRolSinPermiso_devuelve403YNoCreaNada(Rol rol) throws Exception {
+        mvc.perform(post("/api/equipos").with(comoRol(rol))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(alta("P-101A", "BOMBA", u100)))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo").value("ACCESO_DENEGADO"));
+
+        Integer equipos = jdbc.queryForObject("SELECT count(*) FROM equipo", Integer.class);
+        assertThat(equipos).isZero();
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = Rol.class, names = {"SUPERVISOR", "ADMIN"})
+    void crear_conRolConPermiso_devuelve201(Rol rol) throws Exception {
+        mvc.perform(post("/api/equipos").with(comoRol(rol))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(alta("P-101A", "BOMBA", u100)))
+                .andExpect(status().isCreated());
+    }
+
+    @ParameterizedTest
+    @EnumSource(Rol.class)
+    void listar_conCualquierRol_devuelve200(Rol rol) throws Exception {
+        mvc.perform(get("/api/equipos").with(comoRol(rol)))
+                .andExpect(status().isOk());
     }
 
     // ---------- Auxiliares ----------
