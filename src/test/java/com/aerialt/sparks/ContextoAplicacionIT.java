@@ -34,6 +34,16 @@ class ContextoAplicacionIT {
     }
 
     @Test
+    void flyway_aplicaV2_yCreaTablasDeActivos() {
+        Integer tablas = jdbc.queryForObject("""
+                SELECT count(*) FROM information_schema.tables
+                WHERE table_name IN ('ubicacion', 'equipo', 'equipo_evento')
+                """, Integer.class);
+
+        assertThat(tablas).isEqualTo(3);
+    }
+
+    @Test
     void usuario_conRolInexistente_loRechazaElCheck() {
         assertThatThrownBy(() -> jdbc.update(
                 "INSERT INTO usuario (email, password_hash, nombre, rol) VALUES (?, ?, ?, ?)",

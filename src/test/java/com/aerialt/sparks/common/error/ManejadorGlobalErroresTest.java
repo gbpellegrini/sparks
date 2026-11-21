@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.MediaType;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.test.web.servlet.MockMvc;
@@ -68,6 +69,13 @@ class ManejadorGlobalErroresTest {
     }
 
     @Test
+    void violacionDeIntegridad_devuelve409() throws Exception {
+        mvc.perform(get("/prueba/integridad"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.codigo").value("CONFLICTO_DATOS"));
+    }
+
+    @Test
     void validacion_devuelve400ConListaDeCampos() throws Exception {
         mvc.perform(post("/prueba/validar")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -103,6 +111,11 @@ class ManejadorGlobalErroresTest {
         @GetMapping("/prueba/version")
         void version() {
             throw new ObjectOptimisticLockingFailureException("OrdenTrabajo", 1L);
+        }
+
+        @GetMapping("/prueba/integridad")
+        void integridad() {
+            throw new DataIntegrityViolationException("duplicate key value violates unique constraint");
         }
 
         @PostMapping("/prueba/validar")

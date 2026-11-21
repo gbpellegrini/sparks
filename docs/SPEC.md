@@ -398,7 +398,9 @@ Prefijo `/api`, JSON, autenticación con `Authorization: Bearer <jwt>` salvo en 
 | Método | Ruta | Rol |
 |---|---|---|
 | GET | `/api/ubicaciones` (árbol) | Todos |
+| GET | `/api/ubicaciones/{id}` | Todos |
 | POST, PUT | `/api/ubicaciones[/{id}]` | Supervisor, Admin |
+| DELETE | `/api/ubicaciones/{id}` (solo si no tiene hijas ni equipos) | Supervisor, Admin |
 | GET | `/api/equipos?tipo=&estado=&criticidad=&ubicacionId=&q=&page=&size=&sort=` | Todos |
 | GET | `/api/equipos/{id}` | Todos |
 | POST, PUT | `/api/equipos[/{id}]` | Supervisor, Admin |
@@ -520,8 +522,8 @@ Nueve etapas: con la 6 terminada está el MVP completo; la 7 y la 8 lo dejan pre
 **Hecho cuando:** `docker compose up -d && ./mvnw verify` pasa desde un clon limpio y el CI está en verde.
 
 ### Etapa 1 — Activos
-- [ ] Migración `V2__activos.sql` (ubicacion, equipo, equipo_evento).
-- [ ] CRUD de ubicaciones con árbol jerárquico.
+- [x] Migración `V2__activos.sql` (ubicacion, equipo, equipo_evento).
+- [x] CRUD de ubicaciones con árbol jerárquico (jerarquía validada en la entidad; solo se elimina una ubicación sin hijas ni equipos).
 - [ ] CRUD de equipos con DTOs, validaciones y MapStruct.
 - [ ] Filtros y paginación con Specifications.
 - [ ] Baja de equipo (R6) e historial (`equipo_evento`, R8).

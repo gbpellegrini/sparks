@@ -3,6 +3,7 @@ package com.aerialt.sparks.common.error;
 import java.net.URI;
 import java.util.List;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -47,6 +48,20 @@ public class ManejadorGlobalErrores extends ResponseEntityExceptionHandler {
         pd.setType(URI.create(BASE_TIPO + "conflicto-version"));
         pd.setTitle("Conflicto de versión");
         pd.setProperty("codigo", "CONFLICTO_VERSION");
+        return pd;
+    }
+
+    /**
+     * Red de seguridad: un UNIQUE o FK de la base rechazó la operación (ej. dos altas
+     * simultáneas con el mismo código que pasaron el chequeo del service).
+     */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ProblemDetail conflictoDatos(DataIntegrityViolationException ex) {
+        ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
+                "La operación viola una restricción de integridad de los datos");
+        pd.setType(URI.create(BASE_TIPO + "conflicto-datos"));
+        pd.setTitle("Conflicto de datos");
+        pd.setProperty("codigo", "CONFLICTO_DATOS");
         return pd;
     }
 
