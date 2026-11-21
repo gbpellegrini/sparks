@@ -54,7 +54,7 @@ public class EquipoService {
 
     public Page<EquipoEventoResponse> historial(Long id, Pageable pageable) {
         buscar(id); // 404 si el equipo no existe
-        return eventos.findByEquipoIdOrderByFechaDesc(id, pageable).map(mapper::aResponse);
+        return eventos.findByEquipoIdOrderByFechaDescIdDesc(id, pageable).map(mapper::aResponse);
     }
 
     // ---------- Comandos ----------

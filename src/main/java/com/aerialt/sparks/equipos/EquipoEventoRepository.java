@@ -5,5 +5,5 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface EquipoEventoRepository extends JpaRepository<EquipoEvento, Long> {
-    Page<EquipoEvento> findByEquipoIdOrderByFechaDesc(Long equipoId, Pageable pageable);
+    Page<EquipoEvento> findByEquipoIdOrderByFechaDescIdDesc(Long equipoId, Pageable pageable);
 }
